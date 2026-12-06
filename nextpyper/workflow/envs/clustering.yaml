@@ -7,3 +7,5 @@ dependencies:
     - miniprot>=0.13
     - miniprot-boundary-scorer>=1
     - vsearch>=2.30.2
+    - diamond>=2.1.12
+    - mafft>=7.525

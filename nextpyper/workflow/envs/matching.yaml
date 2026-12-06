@@ -1,7 +1,0 @@
-name: matching
-channels:
-    - conda-forge
-    - bioconda
-    - defaults
-dependencies:
-    - diamond>=2.1.12

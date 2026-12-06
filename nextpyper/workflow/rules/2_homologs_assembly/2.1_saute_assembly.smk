@@ -1,7 +1,7 @@
 pathvars:
     stage="2_saute",
     results="<workdir>/<stage>",
-    
+
 
 def read_kmer_params(kmer_params: Path) -> tuple[int, int]:
     kmer_params = json.loads(kmer_params.read_text())
@@ -41,6 +41,11 @@ rule saute_assembly:
         # all_vars=outdir / "saute/target_assembly/{sample}/all_vars.fasta",
         target_vars="<results>/22_homologs_assembly/{sample}/target_vars.fasta",
         graph="<results>/22_homologs_assembly/{sample}/graph.gfa",
+    log:
+        "<logs>/<stage>/22_homologs_assembly_saute/{sample}.log",
+    conda:
+        "../../envs/assembly.yaml"
+    threads: 8
     params:
         extra="--extend_ends --remove_homopolymer_indels ",
         kmer_threshold=lookup(
@@ -49,20 +54,16 @@ rule saute_assembly:
         max_var=lookup(query="sample=='{sample}'", cols="homologs", within=sample_table),
         target_cov=lookup("saute/assembly/target_cov", within=pipeline),
         kmers=saute_kmer,
-    log:
-        "<logs>/<stage>/22_homologs_assembly_saute/{sample}.log",
-    threads: 8
-    conda:
-        "../../envs/saute.yaml"
     shell:
-        """saute --cores {threads} {params.extra} {params.kmers} \
-        --target_coverage {params.target_cov} \
-        --max_variants {params.max_var} \
-        --secondary_kmer_threshold {params.kmer_threshold} \
-        --reads {input.reads1},{input.reads2} \
-        --targets {input.seeds} \
-        --gfa {output.graph} \
-        --selected_variants {output.target_vars} > {log} 2>&1
+        """
+        saute --cores {threads} {params.extra} {params.kmers} \
+            --target_coverage {params.target_cov} \
+            --max_variants {params.max_var} \
+            --secondary_kmer_threshold {params.kmer_threshold} \
+            --reads {input.reads1},{input.reads2} \
+            --targets {input.seeds} \
+            --gfa {output.graph} \
+            --selected_variants {output.target_vars} >{log} 2>&1
         """
 
 
@@ -72,14 +73,14 @@ checkpoint split_saute_assembly:
     output:
         normal="<results>/22_homologs_assembly/{sample}/normal_vars.fasta",
         tribbles="<results>/22_homologs_assembly/{sample}/tribble_vars.fasta",
+    log:
+        "<logs>/<stage>/23_tribbles_reassembly/230_split/{sample}.log",
     params:
         mode="split",
         pattern=TARGET_COLLAPSE_PAT,
         max_vars=lookup(
             query="sample=='{sample}'", cols="homologs", within=sample_table
         ),
-    log:
-        "<logs>/<stage>/23_tribbles_reassembly/230_split/{sample}.log",
     script:
         "../../../src/var_asm_parser.py"
 
@@ -94,13 +95,14 @@ rule collect_tribble_reads:
         reads2="<results>/23_tribbles_reassembly/{sample}/trib_reads_R2.fastq.gz",
     log:
         "<logs>/<stage>/23_tribbles_reassembly/232_read_collection/{sample}.log",
-    threads: 4
     conda:
         "../../envs/preprocessing.yaml"
+    threads: 4
     shell:
-        """minimap2 -t {threads} -ax sr {input.scfs} {input.reads1} {input.reads2} 2> {log} | \
-        samtools view -@ {threads} -uhf 2 2>> {log} | samtools sort -n -u -@ {threads} 2>> {log} | \
-        samtools fastq -1 {output.reads1} -2 {output.reads2} - 2>> {log}
+        """
+        minimap2 -t {threads} -ax sr {input.scfs} {input.reads1} {input.reads2} 2>{log} \
+            | samtools view -@ {threads} -uhf 2 2>>{log} | samtools sort -n -u -@ {threads} 2>>{log} \
+            | samtools fastq -1 {output.reads1} -2 {output.reads2} - 2>>{log}
         """
 
 
@@ -116,8 +118,9 @@ rule collect_tribble_seeds:
     conda:
         "../../envs/preprocessing.yaml"
     shell:
-        """awk '/>/{{match($0,/-(.*?)_EDGE/, m); print "-"m[1]"_"}}' {input.tribbles} | sort | uniq > {output.seqids}
-        seqkit grep -rf {output.seqids} {input.seeds} > {output.seeds}
+        """
+        awk '/>/{{match($0,/-(.*?)_EDGE/, m); print "-"m[1]"_"}}' {input.tribbles} | sort | uniq >{output.seqids}
+        seqkit grep -rf {output.seqids} {input.seeds} >{output.seeds}
         """
 
 
@@ -132,6 +135,11 @@ checkpoint tribble_reassembly:
         # all_vars="<results>/23_tribbles_reassembly/{sample}/all_vars.fasta",
         target_vars="<results>/23_tribbles_reassembly/{sample}/target_vars.fasta",
         graph="<results>/23_tribbles_reassembly/{sample}/graph.gfa",
+    log:
+        "<logs>/<stage>/23_tribbles_reassembly/233_saute/{sample}.log",
+    conda:
+        "../../envs/assembly.yaml"
+    threads: 8
     params:
         extra="--extend_ends --remove_homopolymer_indels ",
         kmer_threshold=lookup(
@@ -141,21 +149,17 @@ checkpoint tribble_reassembly:
         target_cov=lookup("saute/reassembly/target_cov", within=pipeline),
         k1rescale=lookup("saute/reassembly/k1_rescaling", within=pipeline),
         kmers=saute_kmer_expl,
-    log:
-        "<logs>/<stage>/23_tribbles_reassembly/233_saute/{sample}.log",
-    threads: 8
-    conda:
-        "../../envs/saute.yaml"
     shell:
-        """saute --cores {threads} {params.extra} {params.kmers} \
-        --target_coverage {params.target_cov} \
-        --max_variants {params.max_var} \
-        --secondary_kmer_threshold {params.kmer_threshold} \
-        --reads {input.reads1},{input.reads2} \
-        --targets {input.seeds} \
-        --gfa {output.graph} \
-        --selected_variants {output.target_vars} > {log} 2>&1 || \
-        touch {output.graph} {output.target_vars}
+        """
+        saute --cores {threads} {params.extra} {params.kmers} \
+            --target_coverage {params.target_cov} \
+            --max_variants {params.max_var} \
+            --secondary_kmer_threshold {params.kmer_threshold} \
+            --reads {input.reads1},{input.reads2} \
+            --targets {input.seeds} \
+            --gfa {output.graph} \
+            --selected_variants {output.target_vars} >{log} 2>&1 \
+            || touch {output.graph} {output.target_vars}
         """
 
 
@@ -168,7 +172,9 @@ rule normal_vars_check:
 
 # All probes are normal, no need to do reassembly.
 def all_normal(wildcards):
-    out_trib = checkpoints.split_saute_assembly.get(sample=wildcards.sample).output.tribbles
+    out_trib = checkpoints.split_saute_assembly.get(
+        sample=wildcards.sample
+    ).output.tribbles
     return Path(out_trib).stat().st_size == 0
 
 
@@ -206,12 +212,12 @@ rule cap_tribble_variants:
     output:
         tribble_stats="<results>/24_postprocessing/241_capping/2410_tribbles/{sample}.tsv",
         normal="<results>/24_postprocessing/241_capping/2411_sequences/{sample}.fasta",
+    log:
+        "<logs>/<stage>/24_postprocessing/241_capping/{sample}.log",
     params:
         mode="cap",
         max_var=lookup(query="sample=='{sample}'", cols="homologs", within=sample_table),
         pattern=TARGET_COLLAPSE_PAT,
-    log:
-        "<logs>/<stage>/24_postprocessing/241_capping/{sample}.log",
     script:
         "../../../src/var_asm_parser.py"
 

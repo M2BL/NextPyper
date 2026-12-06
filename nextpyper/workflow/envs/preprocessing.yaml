@@ -10,3 +10,5 @@ dependencies:
     - samtools>=1.14
     - coverm>=0.7
     - gawk>=5
+    - orfipy=0.0.4
+    - biopython=>1.83

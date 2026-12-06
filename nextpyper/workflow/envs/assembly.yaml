@@ -1,4 +1,4 @@
-name: assembly_spades
+name: assembly
 channels:
     - conda-forge
     - bioconda
@@ -6,3 +6,4 @@ channels:
 dependencies:
     - spades>=4
     - samtools
+    - skesa=2.5.1

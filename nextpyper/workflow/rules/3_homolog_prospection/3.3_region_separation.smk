@@ -118,7 +118,7 @@ rule align_regions:
     log:
         "<logs>/3_homolog_prospection/33_alns/{probe}.log",
     conda:
-        "../../envs/alignment.yaml"
+        "../../envs/clustering.yaml"
     threads: 2
     params:
         lookup("mafft_params", within=pipeline),

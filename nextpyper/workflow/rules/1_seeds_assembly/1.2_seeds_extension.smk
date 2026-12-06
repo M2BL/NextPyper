@@ -2,6 +2,7 @@ pathvars:
     stage="1_assembly/11_extension",
     results="<workdir>/<stage>",
 
+
 rule make_diamond_probes_db:
     input:
         "<workdir>/0_preprocessing/longest_cds.fasta",
@@ -9,10 +10,10 @@ rule make_diamond_probes_db:
         "<workdir>/1_assembly/probes.dmnd",
     log:
         "<logs>/1_assembly/diamond_makedb.log",
+    conda:
+        "../../envs/clustering.yaml"
     params:
         subpath(output[0], strip_suffix=".dmnd"),
-    conda:
-        "../../envs/matching.yaml"
     shell:
         "diamond makedb --db {params} --in {input} > {log} 2>&1"
 
@@ -23,6 +24,11 @@ rule raw_assembly_to_probes_matching:
         query="<workdir>/1_assembly/10_raw_assembly/101_scaffolds/{sample}.fasta",
     output:
         "<results>/110_raw_matching_tables/{sample}.tsv",
+    log:
+        "<logs>/<stage>/110_raw_matching_diamond/{sample}.log",
+    conda:
+        "../../envs/clustering.yaml"
+    threads: 4
     params:
         fields=lookup("diamond_matching/fields", within=pipeline),
         sensitivity=lookup("diamond_matching/sensitivity", within=pipeline),
@@ -31,23 +37,18 @@ rule raw_assembly_to_probes_matching:
         gapopen=lookup("diamond_matching/gapopen", within=pipeline),
         frameshift=lookup("diamond_matching/frameshift", within=pipeline),
         min_orf_len=lookup("diamond_matching/min_orf_len", within=pipeline),
-    log:
-        "<logs>/<stage>/110_raw_matching_diamond/{sample}.log",
-    threads: 4
-    conda:
-        "../../envs/matching.yaml"
     shell:
         """
         diamond blastx \
-        --threads {threads} \
-        --db {input.probes} --query {input.query} --out {output} \
-        {params.sensitivity} \
-        --evalue {params.evalue} \
-        --max-hsps {params.max_hsps} \
-        --min-orf {params.min_orf_len} \
-        --gapopen {params.gapopen} \
-        --frameshift {params.frameshift} \
-        --outfmt 6 {params.fields} > {log} 2>&1
+            --threads {threads} \
+            --db {input.probes} --query {input.query} --out {output} \
+            {params.sensitivity} \
+            --evalue {params.evalue} \
+            --max-hsps {params.max_hsps} \
+            --min-orf {params.min_orf_len} \
+            --gapopen {params.gapopen} \
+            --frameshift {params.frameshift} \
+            --outfmt 6 {params.fields} >{log} 2>&1
         """
 
 
@@ -71,6 +72,8 @@ rule extend_paths:
     output:
         ext_table="<results>/111_paths_extension/1110_tables/{sample}.tsv",
         ext_seqs="<results>/111_paths_extension/1111_sequences/{sample}.fasta",
+    log:
+        "<logs>/<stage>/111_path_extension/{sample}.log",
     params:
         filter_low_dp_comps=lookup("filter_low_dp_comps", within=scf_ext),
         floor_len=lookup("floor_len_extension", within=scf_ext),
@@ -84,7 +87,5 @@ rule extend_paths:
             else size
         ),
         probe_pattern=lambda wildcards: probe_pattern,
-    log:
-        "<logs>/<stage>/111_path_extension/{sample}.log",
     script:
         "../../../src/gfa_graph.py"

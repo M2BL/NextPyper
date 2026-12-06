@@ -1,8 +1,0 @@
-name: translating
-channels:
-    - conda-forge
-    - bioconda
-    - defaults
-dependencies:
-    - orfipy=0.0.4
-    - biopython=>1.83
