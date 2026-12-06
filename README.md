@@ -49,5 +49,12 @@ cd NextPyper
 pip install .
 ```
 
+## Citation
+
+If you use `NextPyper`  in your work, please cite:
+
+> Villanueva Corrales, S., Schmickl, R. E., & Bertrand, Y. J. (2026). *NextPyper: a novel Pipeline for Assembling Target Capture Data in Polyploids*. bioRxiv, 2026-11. doi: [10.64898/2026.11.30.770170](https://doi.org/10.64898/2026.11.30.770170)
+
+
 ## License
 MIT
