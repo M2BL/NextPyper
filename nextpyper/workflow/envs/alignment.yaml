@@ -4,4 +4,4 @@ channels:
     - bioconda
     - defaults
 dependencies:
-    - mafft=7.525
+    - mafft>=7.525

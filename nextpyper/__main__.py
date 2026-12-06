@@ -400,9 +400,11 @@ def prepare(**kwargs):
     default="nextpyper.out",
     show_default=True,
 )
-# @common_options
-def config(configfile, system_config, **kwargs):
+def config(**kwargs):
     """Copy the default config to modify the workflow parameters before running."""
+    
+    configfile = str(Path(kwargs["output"]) / "config.yaml")
+    system_config = str(Path(__file__).parent / "config/config.yaml")
     copy_config(configfile, system_config=system_config)
 
 

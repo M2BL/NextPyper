@@ -257,7 +257,7 @@ def snakemake_call(snakemake):
                 tables_dir = Path(inputs.tables[0]).parent
                 matched_probes = set(
                     pd.concat(
-                        pd.read_csv(table, sep="\t") for table in tables_dir.iterdir()
+                        pd.read_csv(table, sep="\t") for table in tables_dir.glob("*.tsv") 
                     )["theader"].unique()
                 )
                 all_recs = [

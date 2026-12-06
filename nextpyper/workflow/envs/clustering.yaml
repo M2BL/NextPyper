@@ -4,6 +4,6 @@ channels:
     - bioconda
     - defaults
 dependencies:
-    - miniprot=0.13
-    - miniprot-boundary-scorer=1
-    - vsearch=2.30.2
+    - miniprot>=0.13
+    - miniprot-boundary-scorer>=1
+    - vsearch>=2.30.2
