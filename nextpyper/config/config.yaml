@@ -26,6 +26,7 @@ nextpyper:
         seeds:
             min_sister_sample_freq: 0.5
             cov_by_mapping: true
+            clustering_idt: 0.95
         saute:
             heuristic:
                 primary_target_depth: 15
@@ -53,6 +54,7 @@ nextpyper:
             min_orf_len: 15
             gapopen: 13
             frameshift: 15
+        allele_clustering_idt: 0.99
         homolog_filtering:
             seeds:
                 max_gc: 0.6

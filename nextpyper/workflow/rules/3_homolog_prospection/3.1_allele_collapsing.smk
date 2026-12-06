@@ -14,10 +14,12 @@ rule allele_clustering:
         ENVS / "clustering.yaml"
     threads: 4
     params:
-        "--id 0.99 --minseqlength 5 --qmask none",
+        idt=lookup("allele_clustering_idt", within=pipeline),
+        others="--minseqlength 5 --qmask none --strand both",
     shell:
         """
-        vsearch --threads {threads} {params} \
+        vsearch --threads {threads} {params.others} \
+            --id {params.idt} \
             --cluster_fast {input} \
             --centroids {output} \
             2>{log}

@@ -30,10 +30,12 @@ rule vsearch_clustering:
         ENVS / "clustering.yaml"
     threads: 4
     params:
-        "--id 0.95 --iddef 3 --minseqlength 5 --qmask none --strand both",
+        idt=lookup("seeds/clustering_idt", within=pipeline),
+        others="--iddef 3 --minseqlength 5 --qmask none --strand both",
     shell:
         """
-        vsearch --threads {threads} {params} \
+        vsearch --threads {threads} {params.others} \
+            --id {params.idt} \
             --cluster_fast {input} \
             --uc {output} \
             2>{log}
