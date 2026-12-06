@@ -16,7 +16,7 @@ rule estimate_divergence:
         min_cov=lookup("divergence_estimation/min_cov", within=pipeline),
         flattening_prop=lookup("divergence_estimation/flatenning_prop", within=pipeline),
     script:
-        "../../../src/divergence_estimation.py"
+        SRC / "divergence_estimation.py"
 
 
 rule estimate_intron_ceiling:
@@ -94,7 +94,7 @@ rule separate_cds_by_regions:
     log:
         "<logs>/<stage>/321_miniprot/{probe}.log",
     conda:
-        "../../envs/clustering.yaml"
+        ENVS / "clustering.yaml"
     threads: 2
     params:
         force_global_idt=lookup("enforce_global_idt_threshold", within=reg_sep),
@@ -107,7 +107,7 @@ rule separate_cds_by_regions:
         probes_outdir=outdir
         / "workflow/3_homolog_prospection/32_region_separation/321_output/3210_probes",
     script:
-        "../../../src/miniprot.py"
+        SRC / "miniprot.py"
 
 
 rule align_regions:
@@ -118,7 +118,7 @@ rule align_regions:
     log:
         "<logs>/3_homolog_prospection/33_alns/{probe}.log",
     conda:
-        "../../envs/clustering.yaml"
+        ENVS / "clustering.yaml"
     threads: 2
     params:
         lookup("mafft_params", within=pipeline),
@@ -159,7 +159,7 @@ for kind in ("exons", "genetigs", "supercontigs"):
             probes=probes_list,
             mode=kind,
         script:
-            "../../../src/multi_seq_probes.py"
+            SRC / "multi_seq_probes.py"
 
     rule:
         name:
@@ -176,7 +176,7 @@ for kind in ("exons", "genetigs", "supercontigs"):
         shadow:
             "shallow"
         conda:
-            "../../envs/preprocessing.yaml"
+            ENVS / "preprocessing.yaml"
         threads: 4
         params:
             extra="--proper-pairs-only --exclude-supplementary",

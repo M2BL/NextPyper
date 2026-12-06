@@ -11,7 +11,7 @@ rule make_diamond_probes_db:
     log:
         "<logs>/1_assembly/diamond_makedb.log",
     conda:
-        "../../envs/clustering.yaml"
+        ENVS / "clustering.yaml"
     params:
         subpath(output[0], strip_suffix=".dmnd"),
     shell:
@@ -27,7 +27,7 @@ rule raw_assembly_to_probes_matching:
     log:
         "<logs>/<stage>/110_raw_matching_diamond/{sample}.log",
     conda:
-        "../../envs/clustering.yaml"
+        ENVS / "clustering.yaml"
     threads: 4
     params:
         fields=lookup("diamond_matching/fields", within=pipeline),
@@ -88,4 +88,4 @@ rule extend_paths:
         ),
         probe_pattern=lambda wildcards: probe_pattern,
     script:
-        "../../../src/gfa_graph.py"
+        SRC / "gfa_graph.py"

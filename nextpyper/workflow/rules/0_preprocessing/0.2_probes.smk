@@ -6,11 +6,11 @@ rule translate_probes:
     log:
         "<logs>/<stage>/translated_cds.log",
     conda:
-        "../../envs/preprocessing.yaml"
+        ENVS / "preprocessing.yaml"
     threads: 1
     params:
         translated_prop=lookup("probes_translation/translated_prop", within=pipeline),
         stop_per_1Kbp=lookup("probes_translation/stop_per_1Kbp", within=pipeline),
         min_exon_length=lookup("probes_translation/min_exon_length", within=pipeline),
     script:
-        "../../../src/run_orfipy.py"
+        SRC / "run_orfipy.py"

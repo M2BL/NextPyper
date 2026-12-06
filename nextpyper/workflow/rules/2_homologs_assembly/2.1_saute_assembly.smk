@@ -38,13 +38,12 @@ rule saute_assembly:
         seeds="<results>/21_seeds/{sample}.fasta",
         kmer_params="<results>/20_params_and_stats/200_kmer_params/{sample}.json",
     output:
-        # all_vars=outdir / "saute/target_assembly/{sample}/all_vars.fasta",
         target_vars="<results>/22_homologs_assembly/{sample}/target_vars.fasta",
         graph="<results>/22_homologs_assembly/{sample}/graph.gfa",
     log:
         "<logs>/<stage>/22_homologs_assembly_saute/{sample}.log",
     conda:
-        "../../envs/assembly.yaml"
+        ENVS / "assembly.yaml"
     threads: 8
     params:
         extra="--extend_ends --remove_homopolymer_indels ",
@@ -82,7 +81,7 @@ checkpoint split_saute_assembly:
             query="sample=='{sample}'", cols="homologs", within=sample_table
         ),
     script:
-        "../../../src/var_asm_parser.py"
+        SRC / "var_asm_parser.py"
 
 
 rule collect_tribble_reads:
@@ -96,7 +95,7 @@ rule collect_tribble_reads:
     log:
         "<logs>/<stage>/23_tribbles_reassembly/232_read_collection/{sample}.log",
     conda:
-        "../../envs/preprocessing.yaml"
+        ENVS / "preprocessing.yaml"
     threads: 4
     shell:
         """
@@ -116,7 +115,7 @@ rule collect_tribble_seeds:
     log:
         "<logs>/<stage>/23_tribbles_reassembly/231_seed_collection/{sample}.log",
     conda:
-        "../../envs/preprocessing.yaml"
+        ENVS / "preprocessing.yaml"
     shell:
         """
         awk '/>/{{match($0,/-(.*?)_EDGE/, m); print "-"m[1]"_"}}' {input.tribbles} | sort | uniq >{output.seqids}
@@ -130,15 +129,13 @@ checkpoint tribble_reassembly:
         reads2="<results>/23_tribbles_reassembly/{sample}/trib_reads_R2.fastq.gz",
         seeds="<results>/23_tribbles_reassembly/{sample}/tribbles_seeds.fasta",
         kmer_params="<results>/20_params_and_stats/200_kmer_params/{sample}.json",
-        # kmer_params=outdir / "logs/saute/kmer_params/{sample}.json",
     output:
-        # all_vars="<results>/23_tribbles_reassembly/{sample}/all_vars.fasta",
         target_vars="<results>/23_tribbles_reassembly/{sample}/target_vars.fasta",
         graph="<results>/23_tribbles_reassembly/{sample}/graph.gfa",
     log:
         "<logs>/<stage>/23_tribbles_reassembly/233_saute/{sample}.log",
     conda:
-        "../../envs/assembly.yaml"
+        ENVS / "assembly.yaml"
     threads: 8
     params:
         extra="--extend_ends --remove_homopolymer_indels ",
@@ -219,7 +216,7 @@ rule cap_tribble_variants:
         max_var=lookup(query="sample=='{sample}'", cols="homologs", within=sample_table),
         pattern=TARGET_COLLAPSE_PAT,
     script:
-        "../../../src/var_asm_parser.py"
+        SRC / "var_asm_parser.py"
 
 
 rule fix_homologs_header:
@@ -231,4 +228,4 @@ rule fix_homologs_header:
         pattern=SAUTE_PRE_FIX_PAT,
         sample=lambda wildcards: wildcards.sample,
     script:
-        "../../../src/fix_headers.py"
+        SRC / "fix_headers.py"

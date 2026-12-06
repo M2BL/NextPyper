@@ -22,10 +22,12 @@ from Bio import SeqIO
 from Bio.SeqRecord import SeqRecord
 from Bio import Entrez
 
-sys.path.append((Path(workflow.basedir).parent / "src").as_posix())
+SRC = Path(workflow.basedir).parent / "src"
+sys.path.append(SRC.as_posix())
 
 from multi_seq_probes import group_probes, NoGrouping
 
+ENVS = Path(workflow.basedir) / "envs"
 SCHEMAS_DIR = Path(workflow.basedir) / "schemas"
 
 # Read inputs
@@ -110,7 +112,7 @@ if use_ploidy and not has_ploidy:
     )
 elif not use_ploidy and has_ploidy:
     sample_table["ploidy"] = 0
-    
+
 sample_list = sample_table["sample"].to_list()
 
 # Compute number of homologs expected according to ploidy information
@@ -149,10 +151,12 @@ else:
             f"Error: pattern {probe_pattern} does not match all probes:\n{"\n".join(names)}"
         )
 
+
 pathvars:
     rundir=outdir.as_posix(),
     workdir="<rundir>/workflow",
     logs="<rundir>/logs",
+
 
 wildcard_constraints:
     sample=r"\w+",

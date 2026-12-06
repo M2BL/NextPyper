@@ -16,11 +16,11 @@ rule gather_matching_probes:
     shadow:
         "shallow"
     conda:
-        "../../envs/preprocessing.yaml"
+        ENVS / "preprocessing.yaml"
     shell:
         """
-        cat {input.tables} | cut -f 2 | sort | uniq > probe_ids.txt
-        seqkit grep -f probe_ids.txt {input.probes} > {output}
+        cat {input.tables} | cut -f 2 | sort | uniq >probe_ids.txt
+        seqkit grep -f probe_ids.txt {input.probes} >{output}
         """
 
 

@@ -1,7 +1,8 @@
 pathvars:
     stage="1_assembly/12_filtering",
     results="<workdir>/<stage>",
-    inter="1_assembly/11_extension/111_paths_extension/1111_sequences"
+    inter="1_assembly/11_extension/111_paths_extension/1111_sequences",
+
 
 use rule raw_assembly_to_probes_matching as seeds_to_probes_matching with:
     input:
@@ -21,21 +22,21 @@ rule seeds_coverage:
     output:
         counts="<results>/121_coverage/{sample}.counts",
         metabat="<results>/121_coverage/{sample}.metabat",
-    params:
-        extra="--proper-pairs-only --exclude-supplementary",
     log:
         "<logs>/<stage>/121_coverage/{sample}.log",
-    threads: 4
     shadow:
         "shallow"
     conda:
-        "../../envs/preprocessing.yaml"
+        ENVS / "preprocessing.yaml"
+    threads: 4
+    params:
+        extra="--proper-pairs-only --exclude-supplementary",
     shell:
         """
-        minimap2 -t {threads} -ax sr {input.scfs} {input.clean1} {input.clean2} 2> {log} | \
-        samtools sort -u -@ {threads} > tmp_{wildcards.sample}.bam 2>> {log}
-        coverm contig -m count {params.extra} -b tmp_{wildcards.sample}.bam  > {output.counts} 2>> {log}
-        coverm contig -m metabat {params.extra} -b tmp_{wildcards.sample}.bam  > {output.metabat} 2>> {log}
+        minimap2 -t {threads} -ax sr {input.scfs} {input.clean1} {input.clean2} 2>{log} \
+            | samtools sort -u -@ {threads} >tmp_{wildcards.sample}.bam 2>>{log}
+        coverm contig -m count {params.extra} -b tmp_{wildcards.sample}.bam >{output.counts} 2>>{log}
+        coverm contig -m metabat {params.extra} -b tmp_{wildcards.sample}.bam >{output.metabat} 2>>{log}
         """
 
 
@@ -61,4 +62,4 @@ rule seeds_filtering:
         qpat=lambda wildcards: SEED_PAT,
         tpat=lambda wildcards: probe_pattern,
     script:
-        "../../../src/homolog_filtering.py"
+        SRC / "homolog_filtering.py"

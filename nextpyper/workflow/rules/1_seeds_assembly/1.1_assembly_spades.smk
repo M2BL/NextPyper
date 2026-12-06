@@ -2,6 +2,7 @@ pathvars:
     stage="1_assembly/10_raw_assembly",
     results="<workdir>/<stage>",
 
+
 def select_asm_kmer(wildcards, input):
     spades_k = lookup("spades/k", within=pipeline)
     if spades_k == "auto":
@@ -24,17 +25,17 @@ rule spades_assembly:
         json="<logs>/0_preprocessing/01_trimming_fastp/{sample}.json",
     output:
         graph="<results>/100_spades/{sample}/assembly_graph_with_scaffolds.gfa",
+    log:
+        "<logs>/<stage>/100_spades/{sample}.log",
+    shadow:
+        "minimal"
+    conda:
+        ENVS / "assembly.yaml"
+    threads: 4
     params:
         k=select_asm_kmer,
         out_dir=subpath(output.graph, parent=True),
         extra="--meta --only-assembler",
-    log:
-        "<logs>/<stage>/100_spades/{sample}.log",
-    threads: 4
-    shadow:
-        "minimal"
-    conda:
-        "../../envs/assembly.yaml"
     shell:
         "spades.py -t {threads} {params.extra} -k {params.k} -1 {input.in1} -2 {input.in2} -o {params.out_dir} > {log} 2>&1"
 
@@ -45,4 +46,4 @@ rule make_assembly_scaffolds:
     output:
         "<results>/101_scaffolds/{sample}.fasta",
     script:
-        "../../../src/gfa2fasta.py"
+        SRC / "gfa2fasta.py"
