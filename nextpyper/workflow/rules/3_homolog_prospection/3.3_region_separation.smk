@@ -51,9 +51,7 @@ rule gather_tribbles:
             )
             for sample in map(Path, input)
         ]
-        pl.concat(df for df in dfs if not df.is_empty()).write_csv(
-            output[0], separator="\t"
-        )
+        pl.concat(dfs).write_csv(output[0], separator="\t")
 
 
 use rule distribute_seeds as per_probe_scaffold_grouping with:
