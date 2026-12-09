@@ -47,7 +47,6 @@ nextpyper:
             max_variants: 10
             expected_homologs_per_ploidy: 1
         diamond_matching:
-            fields: 'qseqid evalue qstart qend qlen sstart send slen sseqid gapopen nident mismatch'
             sensitivity: '--ultra-sensitive'
             evalue: 1.000E-6
             max_hsps: 20

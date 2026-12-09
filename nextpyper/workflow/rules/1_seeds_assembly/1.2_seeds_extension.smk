@@ -30,7 +30,7 @@ rule raw_assembly_to_probes_matching:
         ENVS / "clustering.yaml"
     threads: 4
     params:
-        fields=lookup("diamond_matching/fields", within=pipeline),
+        fields=lookup("diamond_fields", within=config),
         sensitivity=lookup("diamond_matching/sensitivity", within=pipeline),
         evalue=lookup("diamond_matching/evalue", within=pipeline),
         max_hsps=lookup("diamond_matching/max_hsps", within=pipeline),
