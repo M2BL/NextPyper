@@ -42,11 +42,14 @@ rule gather_tribbles:
         ),
     output:
         "<results>/tribbles_summary.tsv",
+    params:
+        schema=lookup("tribble_schema", within=config),
     log:
         "<logs>/<stage>/tribbles_summary.log",
     run:
+        trib_schema = pl.Schema({col: pl.String for col in params.schema})
         dfs = [
-            pl.read_csv(sample, separator="\t").with_columns(
+            pl.read_csv(sample, separator="\t", schema=trib_schema).with_columns(
                 sample=pl.lit(sample.stem)
             )
             for sample in map(Path, input)
