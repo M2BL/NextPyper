@@ -135,8 +135,8 @@ def filter_by_cov(
         std = subarr.std()
         print(f"Coverage mode: dynamic ({median=:.2f}, {std=:.2f}, {threshold=})")
         limit_cov = np.median(subarr) - threshold * subarr.std()
-        limit_cov = limit_cov if limit_cov > 0 else 0
-    elif threshold >= 1:
+        limit_cov = max(0, limit_cov)
+    elif threshold >= 1 or threshold == 0:
         print(f"Coverage mode: absolute ({threshold=})")
         limit_cov = threshold
     elif threshold > 0:
